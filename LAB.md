@@ -1,22 +1,19 @@
 # LAB | AWS VPC: The Network the Auditor Approves
 
+**In short:** you build a private network (a VPC) for an app with three layers, web, app and database, so that each layer can be reached only by the layer in front of it. Then you prove every rule.
+
+| You start with | You finish with |
+|----------------|-----------------|
+| nothing: you build the whole network yourself (this lab needs no servers) | a VPC with six subnets, a NAT Gateway, one security group per tier and a locked database subnet, checked and then torn down |
+
 ## The situation
 
-```text
-DESIGN INTERVIEW - Cloud engineer, round 3 of 3
-Interviewer : the platform lead, with the external auditor sitting in
-Question    : "Design and build the network for Clippy, then defend it."
-Format      : you build it for real, in the console, and every claim is tested
-```
-
-The auditor reads the checklist aloud. It is short and strict:
+This is the last round of a job interview, and an auditor is sitting in. You build Clippy's network for real, in the console, and the auditor checks four rules:
 
 1. The **web tier** may be public.
-2. The **app tier** may reach the internet (to download updates) **only through a NAT**, and nothing on the internet may initiate a connection to it.
-3. The **data tier** must have **no route to the internet in either direction**, and must accept PostgreSQL **from the app tier and from nothing else**: at two independent layers, so that one mistake does not open the door.
-4. Everything must survive the loss of one availability zone: two of each tier.
-
-You will design the address plan, build the whole VPC in the console (once, slowly, to understand every object), and then check it the way the auditor will. There are no servers in this lab: a network is a set of rules, and the rules are what gets audited. The interviewer will not tell you what to click. They will ask why.
+2. The **app tier** may reach the internet **only through a NAT**, and nothing on the internet may start a connection to it.
+3. The **data tier** has **no route to the internet**, and accepts PostgreSQL **only from the app tier**, blocked at two layers.
+4. Everything survives the loss of one availability zone: two subnets of each tier.
 
 > **Your mission**
 > - Plan the CIDR blocks on paper first
