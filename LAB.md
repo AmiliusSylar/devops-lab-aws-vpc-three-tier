@@ -26,6 +26,22 @@ This is the last round of a job interview, and an auditor is sitting in. You bui
 
 ---
 
+## Words you will meet
+
+| Word | In plain words |
+|------|----------------|
+| **VPC** | your own private network inside AWS |
+| **subnet** | a slice of the VPC's address range, living in one availability zone |
+| **CIDR** (`10.0.0.0/16`) | how an address range is written: the number after `/` says how big it is (`/16` about 65,000 addresses, `/24` about 250) |
+| **route table** | the signposts of a subnet: "traffic for X goes through Y" |
+| **internet gateway** | the VPC's door to the internet |
+| **NAT gateway** | lets private servers go **out** to the internet without letting anyone **in** |
+| **security group** | a firewall on a server: stateful, allow rules only |
+| **network ACL** | a second firewall on a whole subnet: stateless, allow and deny rules |
+| **tier** | one layer of the app: web (what users reach), app (the logic), data (the database) |
+
+---
+
 ## Round 1 - The plan, on paper
 
 Before you click anything write this down in `notes.md` (it is the first thing a reviewer asks for):
@@ -33,6 +49,13 @@ Before you click anything write this down in `notes.md` (it is the first thing a
 - The VPC range: a `/16` from private space. Choose one that does not collide with a network you might peer with later (the staging VPCs of the other labs use `10.1.0.0/16` and `10.2.0.0/16`).
 - Six subnets, **two per tier, in two availability zones**, each `/24`. Name them `web-a`, `web-b`, `app-a`, `app-b`, `data-a`, `data-b`, and tag each with `Tier = web`, `Tier = app` or `Tier = data`.
 - Which subnets are public. How many usable addresses does AWS give you in a `/24`? (It is not 256.)
+
+<details>
+<summary>Show a way to lay out the addresses</summary>
+
+Pick the second number yourself (for example `10.30.0.0/16`) and keep one pattern for the third number, so you can read a subnet's tier from its address: web `10.30.1.0/24` and `10.30.2.0/24`, app `10.30.11.0/24` and `10.30.12.0/24`, data `10.30.21.0/24` and `10.30.22.0/24`. AWS keeps 5 addresses of every subnet for itself, so a `/24` gives **251** usable ones (256 minus 5).
+
+</details>
 
 > **Think** Why `/24` for three tiers when the VPC is a `/16`? What would you regret in two years if each subnet were a `/28`?
 
