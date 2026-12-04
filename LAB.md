@@ -69,9 +69,16 @@ Everyone on the course shares one AWS account, so you tag **everything** with yo
 bash .lab/handle.sh
 ```
 
-In the console (VPC → *Create VPC* → *VPC only*) and then each piece separately, so you see every object. Tag **everything** with `lab = aws-vpc-three-tier` **and** `student = <that handle>`. Never touch a resource that carries someone else's.
+In the console (VPC → *Create VPC* → *VPC only*) and then each piece separately, so you see every object. This is the longest console lab of the week: about twenty-five objects to create, so allow yourself the full time and keep `notes.md` open. Tag **everything** with `lab = aws-vpc-three-tier` **and** `student = <that handle>`. Never touch a resource that carries someone else's.
 
 1. The VPC and an **internet gateway** attached to it.
+
+<details>
+<summary>Show where to click (steps 1 to 4)</summary>
+
+Everything is under the **VPC** service. **1:** *Your VPCs → Create VPC → VPC only* (name, IPv4 CIDR, leave the rest), then *Internet gateways → Create internet gateway* and *Actions → Attach to VPC*. **2:** *Subnets → Create subnet*: pick your VPC, then add all six subnets in one go with *Add new subnet* (name, zone, CIDR each, alternating two zones). For auto-assign: select a web subnet, *Actions → Edit subnet settings → Enable auto-assign public IPv4*. **3:** *Elastic IPs → Allocate Elastic IP address*, then *NAT gateways → Create NAT gateway*: choose a **web** subnet, *Public* connectivity, and your Elastic IP. It takes one to two minutes to become *Available*: carry on with the route tables meanwhile, but you cannot add the NAT route until it is. **4:** *Route tables → Create route table*, then *Routes → Edit routes* and *Subnet associations → Edit subnet associations*. The VPC also created a *main* route table: leave it alone.
+
+</details>
 2. The six subnets. Turn on **auto-assign public IPv4** on the **web** subnets only.
 3. An **Elastic IP** and a **NAT Gateway** in a **web** subnet (a NAT Gateway must live in a public subnet).
 4. Three **route tables**, one per tier:
@@ -88,7 +95,7 @@ In the console (VPC → *Create VPC* → *VPC only*) and then each piece separat
 
 ## Round 3 - One security group per tier
 
-Create `clippy-web`, `clippy-app` and `clippy-data` in the VPC, tagged `lab = aws-vpc-three-tier` and `student = <handle>`:
+Create `clippy-web`, `clippy-app` and `clippy-data` in the VPC (*VPC → Security groups → Create security group*; for the second and third, pick *Custom* as the source and start typing the group's name), tagged `lab = aws-vpc-three-tier` and `student = <handle>`:
 
 | Group | Inbound |
 |-------|---------|
@@ -102,7 +109,7 @@ Create `clippy-web`, `clippy-app` and `clippy-data` in the VPC, tagged `lab = aw
 
 ## Round 4 - The second lock: a network ACL
 
-A network ACL works on the whole **subnet**, is **stateless** and is checked before the security group. Create a custom ACL `clippy-data` and associate it with **both data subnets**. It must allow:
+A network ACL works on the whole **subnet**, is **stateless** and is checked before the security group. Create a custom ACL `clippy-data` (*VPC → Network ACLs → Create network ACL*, then *Inbound rules*, *Outbound rules* and *Subnet associations → Edit*) and associate it with **both data subnets**. A new ACL denies everything until you add rules, and rule numbers decide the order (use 100 and 110). It must allow:
 
 - **inbound** TCP 5432 from each of the two **app subnet CIDRs**;
 - **outbound** TCP 1024-65535 (the ephemeral ports of the replies) to the two app subnet CIDRs.
