@@ -76,11 +76,11 @@ In the console (VPC → *Create VPC* → *VPC only*) and then each piece separat
 <details>
 <summary>Show where to click (steps 1 to 4)</summary>
 
-Everything is under the **VPC** service. **1:** *Your VPCs → Create VPC → VPC only* (name, IPv4 CIDR, leave the rest), then *Internet gateways → Create internet gateway* and *Actions → Attach to VPC*. **2:** *Subnets → Create subnet*: pick your VPC, then add all six subnets in one go with *Add new subnet* (name, zone, CIDR each, alternating two zones). For auto-assign: select a web subnet, *Actions → Edit subnet settings → Enable auto-assign public IPv4*. **3:** *Elastic IPs → Allocate Elastic IP address*, then *NAT gateways → Create NAT gateway*: choose a **web** subnet, *Public* connectivity, and your Elastic IP. It takes one to two minutes to become *Available*: carry on with the route tables meanwhile, but you cannot add the NAT route until it is. **4:** *Route tables → Create route table*, then *Routes → Edit routes* and *Subnet associations → Edit subnet associations*. The VPC also created a *main* route table: leave it alone.
+Everything is under the **VPC** service. **1:** *Your VPCs → Create VPC → VPC only* (name, IPv4 CIDR, leave the rest), then *Internet gateways → Create internet gateway* and *Actions → Attach to VPC*. **2:** *Subnets → Create subnet*: pick your VPC, then add all six subnets in one go with *Add new subnet* (name, zone, CIDR each, alternating two zones). For auto-assign: select a web subnet, *Actions → Edit subnet settings → Enable auto-assign public IPv4*. **3:** *Elastic IPs → Allocate Elastic IP address*, then *NAT gateways → Create NAT gateway*: *Availability mode* **Zonal** (if asked), choose a **web** subnet, *Public* connectivity, and your Elastic IP. It takes one to two minutes to become *Available*: carry on with the route tables meanwhile, but you cannot add the NAT route until it is. **4:** *Route tables → Create route table*, then *Routes → Edit routes* and *Subnet associations → Edit subnet associations*. The VPC also created a *main* route table: leave it alone.
 
 </details>
 2. The six subnets. Turn on **auto-assign public IPv4** on the **web** subnets only.
-3. An **Elastic IP** and a **NAT Gateway** in a **web** subnet (a NAT Gateway must live in a public subnet).
+3. An **Elastic IP** and a **NAT Gateway** in a **web** subnet (a NAT Gateway must live in a public subnet). If the console asks for an **Availability mode**, choose **Zonal**: a *Regional* NAT Gateway is not placed in a subnet, so it does not match this design (or the checker).
 4. Three **route tables**, one per tier:
 
 | Route table | Associated with | Default route (`0.0.0.0/0`) |
